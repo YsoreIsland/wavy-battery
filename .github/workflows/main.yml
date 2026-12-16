@@ -24,9 +24,14 @@ jobs:
 
       - name: Build Debug APK
         run: |
-          if [ -f "WavyBatteryApp/settings.gradle.kts" ]; then
-            cd WavyBatteryApp
+          PROJECT_FILE=$(find . -name "settings.gradle.kts" | head -n 1)
+          if [ -z "$PROJECT_FILE" ]; then
+            echo "未找到 settings.gradle.kts，当前仓库文件列表："
+            find . -maxdepth 3
+            exit 1
           fi
+          echo "找到工程目录: $(dirname "$PROJECT_FILE")"
+          cd "$(dirname "$PROJECT_FILE")"
           gradle assembleDebug --no-daemon
 
       - name: Upload APK
